@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050607">
+  <meta name="description" content="One countdown. One moment. Zero answers.">
+  <title>COUNTDOWN</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050607;
+      --white: #f5f5f5;
+      --muted: #929397;
+      --red: #ef1738;
+      --line: rgba(255,255,255,.16);
+      --panel: rgba(13,14,17,.76);
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: grid;
+      place-items: center;
+      padding: 38px 18px;
+      background:
+        radial-gradient(ellipse at 82% 18%, rgba(170,174,181,.10), transparent 23%),
+        radial-gradient(ellipse at 50% 70%, rgba(80,84,91,.12), transparent 45%),
+        linear-gradient(180deg, #030405 0%, #090a0d 62%, #030405 100%);
+      color: var(--white);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .sky {
+      position: fixed; inset: 0; overflow: hidden; pointer-events: none;
+      background:
+        radial-gradient(circle at 8% 12%, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle at 26% 7%, #aaa 0 1px, transparent 1.5px),
+        radial-gradient(circle at 68% 9%, #ddd 0 1px, transparent 1.5px),
+        radial-gradient(circle at 92% 38%, #bbb 0 1px, transparent 1.5px),
+        radial-gradient(circle at 14% 48%, #999 0 1px, transparent 1.5px);
+      opacity: .42;
+    }
+    .moon {
+      position: fixed;
+      width: clamp(180px, 28vw, 390px);
+      aspect-ratio: 1;
+      right: max(-90px, calc((100vw - 1200px)/2 - 35px));
+      top: 3vh;
+      border-radius: 50%;
+      opacity: .42;
+      background:
+        radial-gradient(circle at 35% 32%, rgba(255,255,255,.72), transparent 2%),
+        radial-gradient(circle at 65% 58%, rgba(40,42,46,.55) 0 7%, transparent 8%),
+        radial-gradient(circle at 35% 65%, rgba(30,32,36,.55) 0 11%, transparent 12%),
+        radial-gradient(circle at 60% 28%, rgba(30,32,36,.45) 0 8%, transparent 9%),
+        radial-gradient(circle at 40% 40%, #d7d9dc, #777b82 55%, #30343a 76%, #111317 100%);
+      box-shadow: inset -22px -12px 45px rgba(0,0,0,.8), 0 0 65px rgba(190,195,205,.08);
+      filter: grayscale(1);
+    }
+    .mountains {
+      position: fixed; inset: auto 0 0; height: min(34vh, 280px);
+      pointer-events: none; opacity: .85;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,.15));
+    }
+    .mountains svg { width: 100%; height: 100%; display: block; }
+    main {
+      position: relative; z-index: 1;
+      width: min(100%, 980px);
+      text-align: center;
+      padding: 18px 0 105px;
+    }
+    .hourglass-wrap {
+      width: 150px; height: 150px; margin: 0 auto 12px;
+      display: grid; place-items: center; position: relative;
+    }
+    .hourglass-wrap::before {
+      content: ""; position: absolute; inset: 3px; border-radius: 50%;
+      border: 1px solid rgba(239,23,56,.48);
+      border-right-color: rgba(255,255,255,.08);
+      transform: rotate(-35deg);
+    }
+    .hourglass { width: 76px; height: 112px; filter: drop-shadow(0 0 12px rgba(239,23,56,.25)); }
+    h1 {
+      margin: 0; font-size: clamp(30px, 5vw, 56px); font-weight: 400;
+      letter-spacing: .32em; padding-left: .32em;
+    }
+    h1 .c { color: var(--red); }
+    .subtitle {
+      margin: 18px 0 27px; color: var(--muted);
+      font-size: clamp(11px, 1.6vw, 16px); letter-spacing: .48em;
+      padding-left: .48em;
+    }
+    .timer {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      width: min(100%, 860px); margin: 0 auto;
+      border: 1px solid rgba(255,255,255,.18);
+      border-top-color: rgba(239,23,56,.75);
+      border-bottom-color: rgba(239,23,56,.65);
+      border-radius: 25px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(255,255,255,.045), rgba(0,0,0,.25)), var(--panel);
+      box-shadow: 0 18px 65px rgba(0,0,0,.3), 0 0 22px rgba(239,23,56,.05);
+      backdrop-filter: blur(8px);
+    }
+    .unit { position: relative; padding: 24px 8px 20px; }
+    .unit + .unit::before {
+      content: ""; position: absolute; left: 0; top: 24%; bottom: 24%;
+      width: 1px; background: linear-gradient(transparent, var(--red), transparent);
+    }
+    .number {
+      display: block; font-size: clamp(34px, 7.3vw, 76px);
+      font-weight: 300; line-height: 1; letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(255,255,255,.10);
+    }
+    .label {
+      display: block; margin-top: 13px; color: #a4a5a9;
+      font-size: clamp(8px, 1.25vw, 12px); letter-spacing: .32em;
+      padding-left: .32em;
+    }
+    .date-row {
+      margin: 30px auto 0; display: flex; align-items: center;
+      justify-content: center; gap: 18px; color: var(--white);
+    }
+    .calendar { width: 25px; height: 25px; color: var(--red); flex: none; }
+    .date-text { font-size: clamp(15px, 2.4vw, 24px); letter-spacing: .04em; }
+    .timezone {
+      display: block; margin-top: 7px; color: var(--muted);
+      font-size: 10px; letter-spacing: .32em;
+    }
+    .divider {
+      display: flex; align-items: center; justify-content: center;
+      gap: 14px; width: 230px; margin: 34px auto 0;
+      color: var(--red); font-size: 21px;
+    }
+    .divider::before, .divider::after {
+      content: ""; height: 1px; flex: 1;
+      background: linear-gradient(90deg, transparent, var(--red));
+    }
+    .divider::after { background: linear-gradient(90deg, var(--red), transparent); }
+    .bottom {
+      margin: 18px 0 0; color: #aaa; font-size: 10px;
+      letter-spacing: .42em; padding-left: .42em;
+    }
+    @media (max-width: 520px) {
+      body { padding: 20px 12px; }
+      main { padding-bottom: 65px; }
+      .hourglass-wrap { width: 112px; height: 112px; }
+      .hourglass { width: 58px; height: 88px; }
+      h1 { letter-spacing: .2em; padding-left: .2em; }
+      .subtitle { letter-spacing: .25em; padding-left: .25em; }
+      .timer { border-radius: 16px; }
+      .unit { padding: 19px 2px 16px; }
+      .unit + .unit::before { top: 22%; bottom: 22%; }
+      .label { letter-spacing: .12em; padding-left: .12em; }
+      .date-row { gap: 10px; }
+      .bottom { letter-spacing: .25em; padding-left: .25em; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .hourglass { animation: glow 4s ease-in-out infinite; }
+      @keyframes glow { 50% { filter: drop-shadow(0 0 20px rgba(239,23,56,.42)); } }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="moon" aria-hidden="true"></div>
+  <div class="mountains" aria-hidden="true">
+    <svg viewBox="0 0 1440 300" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ridge" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="#34373d"/><stop offset="1" stop-color="#050607"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 180 L90 115 150 155 245 70 330 155 420 110 510 190 600 130 700 205 810 115 900 180 1000 85 1090 170 1190 100 1290 175 1370 120 1440 160 V300 H0Z" fill="url(#ridge)" opacity=".55"/>
+      <path d="M0 225 L120 160 210 210 320 125 410 220 530 155 640 245 760 170 870 235 990 145 1090 230 1200 155 1320 220 1440 165 V300 H0Z" fill="#050607"/>
+    </svg>
+  </div>
+
+  <main>
+    <div class="hourglass-wrap" aria-hidden="true">
+      <svg class="hourglass" viewBox="0 0 100 150" fill="none">
+        <path d="M18 7H82 M18 143H82" stroke="#D8D8DA" stroke-width="5" stroke-linecap="round"/>
+        <path d="M22 10 C22 43 33 51 50 75 C67 99 78 107 78 140 M78 10 C78 43 67 51 50 75 C33 99 22 107 22 140" stroke="#D8D8DA" stroke-width="4"/>
+        <path d="M25 14 C25 42 39 53 50 69 C61 53 75 42 75 14Z" fill="#18191D" stroke="#777A80" stroke-width="1.5"/>
+        <path d="M25 136 C25 108 39 97 50 81 C61 97 75 108 75 136Z" fill="#18191D" stroke="#777A80" stroke-width="1.5"/>
+        <path d="M29 36 Q50 48 71 36 L68 48 Q57 59 50 70 Q43 59 32 48Z" fill="#EF1738"/>
+        <path d="M50 72 L50 88" stroke="#EF1738" stroke-width="2"/>
+        <path d="M31 113 Q50 101 69 113 L72 134 H28Z" fill="#EF1738"/>
+        <path d="M18 7H82 M18 143H82" stroke="#EF1738" stroke-width="2" opacity=".8"/>
+      </svg>
+    </div>
+
+    <h1><span class="c">C</span>OUNTDOWN</h1>
+    <p class="subtitle" id="subtitle">THE TIME IS RUNNING...</p>
+
+    <section class="timer" aria-label="Countdown timer">
+      <div class="unit"><span class="number" id="days">000</span><span class="label">DAYS</span></div>
+      <div class="unit"><span class="number" id="hours">00</span><span class="label">HOURS</span></div>
+      <div class="unit"><span class="number" id="minutes">00</span><span class="label">MINUTES</span></div>
+      <div class="unit"><span class="number" id="seconds">00</span><span class="label">SECONDS</span></div>
+    </section>
+
+    <div class="date-row">
+      <svg class="calendar" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M7 3V7 M17 3V7 M3 10H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M8 14H8.01 M12 14H12.01 M16 14H16.01 M8 17H8.01 M12 17H12.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <span class="date-text" id="date">Until 18 Dey 1405</span>
+        <span class="timezone">TEHRAN TIME</span>
+      </div>
+    </div>
+    <div class="divider" aria-hidden="true">✦</div>
+    <p class="bottom" id="bottom">STAY TUNED...</p>
+  </main>
+
+  <script>
+    "use strict";
+    // Dates are calculated in Tehran time (UTC+03:30).
+    const TEHRAN_OFFSET = 3.5 * 60 * 60 * 1000;
+    const tehranNoon = (year, month, day) =>
+      Date.UTC(year, month - 1, day, 12, 0, 0) - TEHRAN_OFFSET;
+
+    const phases = [
+      { target: tehranNoon(2027, 1, 8), date: "Until 18 Dey 1405", subtitle: "THE TIME IS RUNNING...", bottom: "STAY TUNED..." },
+      { target: tehranNoon(2031, 1, 8), date: "Until 18 Dey 1409", subtitle: "FOUR YEARS. ONE MOMENT. ZERO ANSWERS.", bottom: "EVERY SECOND BRINGS US CLOSER..." }
+    ];
+
+    const el = {
+      days: document.getElementById("days"),
+      hours: document.getElementById("hours"),
+      minutes: document.getElementById("minutes"),
+      seconds: document.getElementById("seconds"),
+      date: document.getElementById("date"),
+      subtitle: document.getElementById("subtitle"),
+      bottom: document.getElementById("bottom")
+    };
+    const two = n => String(n).padStart(2, "0");
+    let activePhase = -1;
+    let completed = false;
+
+    function update() {
+      const now = Date.now();
+      const index = phases.findIndex(p => now < p.target);
+
+      if (index < 0) {
+        if (!completed) {
+          el.days.textContent = "000";
+          el.hours.textContent = "00";
+          el.minutes.textContent = "00";
+          el.seconds.textContent = "00";
+          el.date.textContent = "January 8, 2031";
+          el.subtitle.textContent = "THE MOMENT HAS ARRIVED.";
+          el.bottom.textContent = "ZERO";
+          completed = true;
+        }
+        return;
+      }
+
+      if (index !== activePhase) {
+        el.date.textContent = phases[index].date;
+        el.subtitle.textContent = phases[index].subtitle;
+        el.bottom.textContent = phases[index].bottom;
+        activePhase = index;
+      }
+
+      const secondsLeft = Math.max(0, Math.floor((phases[index].target - now) / 1000));
+      const days = Math.floor(secondsLeft / 86400);
+      const hours = Math.floor((secondsLeft % 86400) / 3600);
+      const minutes = Math.floor((secondsLeft % 3600) / 60);
+      const seconds = secondsLeft % 60;
+
+      el.days.textContent = String(days).padStart(3, "0");
+      el.hours.textContent = two(hours);
+      el.minutes.textContent = two(minutes);
+      el.seconds.textContent = two(seconds);
+    }
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
